@@ -77,6 +77,8 @@ namespace groupProject.Items
         {
 
             bAddingNewitem = true; //Set to true to indicate we are adding a new item
+            // Allow the user to enter a new item code
+            txtItemCode.IsReadOnly = false;
             bEditingExistingitem = false; //Set to false to indicate we are not editing an existing item
             clsOldItem = null;
             // clear the fields for a new item
@@ -163,6 +165,8 @@ namespace groupProject.Items
                 // Reset the operation flags
                 bAddingNewitem = false;
                 bEditingExistingitem = false;
+                // reset item code editing for the next new item
+                txtItemCode.IsReadOnly = false;
 
                 // Clear the fields
                 txtItemCode.Clear();
@@ -194,9 +198,10 @@ namespace groupProject.Items
             // Store the original item
             clsOldItem = (clsItems)dgItems.SelectedItem;
 
-            // Indicate that we are editing
+            // Indicate that we are editing, also means we cannot edit item code. 
             bEditingExistingitem     = true;
             bAddingNewitem = false;
+            txtItemCode.IsReadOnly = true; // Prevent editing of the item code
 
             // Populate the fields
             txtItemCode.Text = clsOldItem.ItemCode;
@@ -255,6 +260,8 @@ namespace groupProject.Items
                     bAddingNewitem = false;
                     bEditingExistingitem = false;
                     clsOldItem = null;
+                    // restore item code editing for the next new item
+                    txtItemCode.IsReadOnly = false;
 
                     //clear text boxes
                     dgItems.SelectedItem = null;
