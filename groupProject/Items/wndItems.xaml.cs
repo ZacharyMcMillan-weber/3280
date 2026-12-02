@@ -210,11 +210,13 @@ namespace groupProject.Items
 
             try
             {
+                // get the invoice numbers that use the selected item
+                List<string> lstInvoices = logic.GetInvoicesForItem(selectedItem);
                 // Check whether the item is used on an invoice
-                if (logic.IsItemOnInvoice(selectedItem))
+                if (lstInvoices.Count > 0)
                 {
                     MessageBox.Show(
-                        "This item cannot be deleted because it is used on an invoice.");
+                        "This item cannot be deleted because it is used on the following invoice(s): " + string.Join(", ", lstInvoices));
                     return;
                 }
 
