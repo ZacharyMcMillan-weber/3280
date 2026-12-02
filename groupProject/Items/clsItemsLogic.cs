@@ -32,6 +32,27 @@ namespace groupProject.Items
             return lstItems;
         }
         /// <summary>
+        /// Checks whether an item code already exists in the database.
+        /// </summary>
+        /// <param name="sItemCode">The item code to check.</param>
+        /// <returns>True if the item code already exists.</returns>
+        public bool ItemCodeExists(string sItemCode)
+        {
+            // Get all existing items from the database.
+            List<clsItems> lstItems = GetAllItems();
+
+            // Check each item for a matching item code.
+            foreach (clsItems item in lstItems)
+            {
+                if (item.ItemCode.Equals(sItemCode, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+        /// <summary>
         /// add new item 
         /// </summary>
         /// <param name="clsNewItem"></param>
