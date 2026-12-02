@@ -133,6 +133,14 @@ namespace groupProject.Items
                 // Handle adding a new item
                 if (bAddingNewitem)
                 {
+                    // check if the item code already exists
+                    if (logic.ItemCodeExists(newItem.ItemCode))
+                    {
+                        MessageBox.Show("This item code already exists");
+                        return;
+                    }
+
+                    // add the new item to db
                     logic.AddItem(newItem);
                 }
                 // Handle editing an existing item
