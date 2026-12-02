@@ -114,6 +114,11 @@ namespace groupProject.Items
                 MessageBox.Show("Please enter a valid cost.");
                 return;
             }
+            if (cost < 0 || decimal.Round(cost, 2) != cost)
+            {
+                MessageBox.Show("Cost must be zero or greater and no more than 2 decimals");
+                return;
+            }
 
             try
             {
