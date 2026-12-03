@@ -41,16 +41,26 @@ namespace groupProject.Items
             // Get all existing items from the database.
             List<clsItems> lstItems = GetAllItems();
 
-            // Check each item for a matching item code.
-            foreach (clsItems item in lstItems)
+            try
             {
-                if (item.ItemCode.Equals(sItemCode, StringComparison.OrdinalIgnoreCase))
+                // Check each item for a matching item code.
+                foreach (clsItems item in lstItems)
                 {
-                    return true;
+                    if (item.ItemCode.Equals(sItemCode, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
                 }
-            }
 
-            return false;
+                return false;
+
+            }
+            catch (Exception ex)
+            {
+                // Log the exception and rethrow it.
+                Console.WriteLine($"Error checking item code existence: {ex.Message}");
+                throw;
+            }
         }
         /// <summary>
         /// add new item 
