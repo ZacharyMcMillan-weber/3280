@@ -167,7 +167,7 @@ namespace groupProject
         {
             try
             {
-                if (cbItems.SelectedItem is clsItems selectedItem)
+                if (cbItems.SelectedItem is clsItem selectedItem)
                 {
                     txtCost.Text = selectedItem.Cost.ToString("C");
                 }

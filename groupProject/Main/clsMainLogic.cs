@@ -21,17 +21,17 @@ namespace groupProject.Main
         /// </summary>
         /// <returns>A list of items.</returns>
         /// <exception cref="Exception">Thrown when an error occurs while retrieving or converting item data.</exception>
-        public List<clsItems> GetAllItems()
+        public List<clsItem> GetAllItems()
         {
             try
             {
-                List<clsItems> lstItems = new List<clsItems>();
+                List<clsItem> lstItems = new List<clsItem>();
                 int iRowCount = 0;
                 DataSet ds = db.ExecuteSQLStatement(sql.SelectAllItems(), ref iRowCount);
 
                 foreach (DataRow row in ds.Tables[0].Rows)
                 {
-                    lstItems.Add(new clsItems
+                    lstItems.Add(new clsItem
                     {
                         ItemCode = row["ItemCode"].ToString() ?? "",
                         ItemDesc = row["ItemDesc"].ToString() ?? "",

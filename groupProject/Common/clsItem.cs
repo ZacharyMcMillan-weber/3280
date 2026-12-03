@@ -4,7 +4,7 @@ using System.Text;
 
 namespace groupProject.Common
 {
-    public class clsItems
+    public class clsItem
     {
         public string ItemCode { get; set; }
         public string ItemDesc { get; set; }

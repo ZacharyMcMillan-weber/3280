@@ -12,16 +12,16 @@ namespace groupProject.Items
         /// take all db items and put them into a list keeping each one as an object
         /// </summary>
         /// <returns></returns>
-        public List<clsItems> GetAllItems()
+        public List<clsItem> GetAllItems()
         {
-            List<clsItems> lstItems = new List<clsItems>();
+            List<clsItem> lstItems = new List<clsItem>();
             int iRowCount = 0;
 
             DataSet ds = db.ExecuteSQLStatement(sql.GetAllItems(), ref iRowCount);
 
             foreach (DataRow row in ds.Tables[0].Rows)
             {
-                lstItems.Add(new clsItems
+                lstItems.Add(new clsItem
                 {
                     ItemCode = row["ItemCode"].ToString() ?? "",
                     ItemDesc = row["ItemDesc"].ToString() ?? "",
@@ -35,7 +35,7 @@ namespace groupProject.Items
         /// add new item 
         /// </summary>
         /// <param name="clsNewItem"></param>
-        public void AddItem(clsItems clsNewItem)
+        public void AddItem(clsItem clsNewItem)
         {
             //Add new item to database
             db.ExecuteNonQuery(sql.AddItem(clsNewItem));
@@ -45,7 +45,7 @@ namespace groupProject.Items
         /// </summary>
         /// <param name="clsOldItem"></param>
         /// <param name="clsNewItem"></param>
-        public void EditItem(clsItems clsOldItem, clsItems clsNewItem)
+        public void EditItem(clsItem clsOldItem, clsItem clsNewItem)
         {
             //Edit item in database
             db.ExecuteNonQuery(sql.EditItem(clsOldItem, clsNewItem));
@@ -54,7 +54,7 @@ namespace groupProject.Items
         /// delte selected item
         /// </summary>
         /// <param name="clsItemToDelete"></param>
-        public void DeleteItem(clsItems clsItemToDelete)
+        public void DeleteItem(clsItem clsItemToDelete)
         {
             //Delete item from database
             db.ExecuteNonQuery(sql.DeleteItem(clsItemToDelete));
@@ -64,7 +64,7 @@ namespace groupProject.Items
         /// </summary>
         /// <param name="clsItemToCheck"></param>
         /// <returns></returns>
-        public bool IsItemOnInvoice(clsItems clsItemToCheck)
+        public bool IsItemOnInvoice(clsItem clsItemToCheck)
         {
             //Check if item is on any invoice
             int iRowCount = 0;

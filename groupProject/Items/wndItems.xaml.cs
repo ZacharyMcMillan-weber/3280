@@ -50,7 +50,7 @@ namespace groupProject.Items
         {
             if (dgItems.SelectedItem != null)
             {
-                clsItems selectedItem = (clsItems)dgItems.SelectedItem;
+                clsItem selectedItem = (clsItem)dgItems.SelectedItem;
 
                 txtItemCode.Text = selectedItem.ItemCode;
                 txtDescription.Text = selectedItem.ItemDesc;
@@ -64,7 +64,7 @@ namespace groupProject.Items
         /// </summary>
         private void loadItems()
         {
-            List<clsItems> lstItems = logic.GetAllItems();
+            List<clsItem> lstItems = logic.GetAllItems();
 
             dgItems.ItemsSource = lstItems;
         }
@@ -118,7 +118,7 @@ namespace groupProject.Items
             try
             {
                 // Create an item using the information in the TextBoxes
-                clsItems newItem = new clsItems
+                clsItem newItem = new clsItem
                 {
                     ItemCode = txtItemCode.Text.Trim(),
                     ItemDesc = txtDescription.Text.Trim(),
@@ -164,7 +164,7 @@ namespace groupProject.Items
             }
         }
         private bool bEditingExistingitem = false; //Tracks whether we are editing an existing item
-        private clsItems clsOldItem;
+        private clsItem clsOldItem;
         /// <summary>
         /// set status to updating existing item, set item values to whatever is in the textboxes
         /// </summary>
@@ -179,7 +179,7 @@ namespace groupProject.Items
             }
 
             // Store the original item
-            clsOldItem = (clsItems)dgItems.SelectedItem;
+            clsOldItem = (clsItem)dgItems.SelectedItem;
 
             // Indicate that we are editing
             bEditingExistingitem     = true;
@@ -206,7 +206,7 @@ namespace groupProject.Items
             }
 
             // Get the selected item
-            clsItems selectedItem = (clsItems)dgItems.SelectedItem;
+            clsItem selectedItem = (clsItem)dgItems.SelectedItem;
 
             try
             {
