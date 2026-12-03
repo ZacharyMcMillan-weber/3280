@@ -55,6 +55,7 @@ namespace groupProject.Items
                 txtItemCode.Text = selectedItem.ItemCode;
                 txtDescription.Text = selectedItem.ItemDesc;
                 txtCost.Text = selectedItem.Cost.ToString();
+                txtItemCode.IsReadOnly = true; // Prevent editing of the item code when a new item is selected
             }
         }
 
