@@ -1,5 +1,7 @@
-﻿using System;
+﻿using groupProject.Main;
+using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -9,17 +11,69 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using groupProject.Common;
 
 namespace groupProject
 {
     /// <summary>
-    /// Interaction logic for wndMain.xaml
+    /// The main application window.
     /// </summary>
     public partial class wndMain : Window
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="wndMain"/> class.
+        /// </summary>
+        /// <remarks>Initializes the window components and loads the available items.</remarks>
         public wndMain()
         {
-            InitializeComponent();
+            try
+            {
+                InitializeComponent();
+                LoadItems();
+            }
+            catch (Exception ex)
+            {
+                HandleError(MethodInfo.GetCurrentMethod()!.DeclaringType!.Name, MethodInfo.GetCurrentMethod()!.Name, ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Provides access to the main application logic.
+        /// </summary>
+        private readonly clsMainLogic logic = new clsMainLogic();
+
+        /// <summary>
+        /// Displays an error message.
+        /// </summary>
+        /// <param name="clsName">The class name.</param>
+        /// <param name="methodName">The method name.</param>
+        /// <param name="message">The error message.</param>
+        private void HandleError(string clsName, string methodName, string message)
+        {
+            try
+            {
+
+                MessageBox.Show(clsName + "." + methodName + " -> " + message);
+            }
+            catch (Exception ex)
+            {
+                System.IO.File.AppendAllText("log.txt", Environment.NewLine + "HandleError Exception: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Loads all items into the item selection control.
+        /// </summary>
+        private void LoadItems()
+        {
+            try
+            {
+                cbItems.ItemsSource = logic.GetAllItems();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(MethodInfo.GetCurrentMethod()!.DeclaringType!.Name + "." + MethodInfo.GetCurrentMethod()!.Name + " -> " + ex.Message);
+            }
         }
 
         /// <summary>
@@ -104,9 +158,28 @@ namespace groupProject
 
         }
 
+        /// <summary>
+        /// Updates the cost display when the selected item changes.
+        /// </summary>
+        /// <param name="sender">The source of the selection change event.</param>
+        /// <param name="e">The event data for the selection change.</param>
         private void cbItems_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-
+            try
+            {
+                if (cbItems.SelectedItem is clsItems selectedItem)
+                {
+                    txtCost.Text = selectedItem.Cost.ToString("C");
+                }
+                else
+                {
+                    txtCost.Clear();
+                }
+            }
+            catch (Exception ex)
+            {
+                HandleError(MethodInfo.GetCurrentMethod()!.DeclaringType!.Name, MethodInfo.GetCurrentMethod()!.Name, ex.Message);
+            }
         }
     }
 }
