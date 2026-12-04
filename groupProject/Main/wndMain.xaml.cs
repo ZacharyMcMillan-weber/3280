@@ -32,6 +32,7 @@ namespace groupProject
             {
                 InitializeComponent();
                 LoadItems();
+                SetEditing(false);
             }
             catch (Exception ex)
             {
@@ -257,6 +258,7 @@ namespace groupProject
                 if (currentInvoice == null)
                 {
                     MessageBox.Show("Please create a new invoice first.");
+                    return;
                 }
                 if (dpInvoiceDate.SelectedDate == null)
                 {

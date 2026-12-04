@@ -118,30 +118,23 @@ namespace groupProject.Main
         {
             try
             {
-                try
+                DateTime dtDate = invoice.InvoiceDate!.Value;
+                decimal dTotal = GetTotal(invoice);
+
+                if (invoice.InvoiceNum == null)
                 {
-                    DateTime dtDate = invoice.InvoiceDate!.Value;
-                    decimal dTotal = GetTotal(invoice);
-
-                    if (invoice.InvoiceNum == null)
-                    {
-                        db.ExecuteNonQuery(sql.InsertInvoice(dtDate, dTotal));
-                        invoice.InvoiceNum = Convert.ToInt32(db.ExecuteScalarSQL(sql.SelectMaxInvoiceNum()));
-                    }
-                    else
-                    {
-                        db.ExecuteNonQuery(sql.UpdateInvoice(invoice.InvoiceNum.Value, dtDate, dTotal));
-                        db.ExecuteNonQuery(sql.DeleteLineItems(invoice.InvoiceNum.Value));
-                    }
-
-                    for (int i = 0; i< invoice.LineItems.Count; i++)
-                    {
-                        db.ExecuteNonQuery(sql.InsertLineItem(invoice.InvoiceNum.Value, i + 1, invoice.LineItems[i].ItemCode));
-                    }
+                    db.ExecuteNonQuery(sql.InsertInvoice(dtDate, dTotal));
+                    invoice.InvoiceNum = Convert.ToInt32(db.ExecuteScalarSQL(sql.SelectMaxInvoiceNum()));
                 }
-                catch (Exception ex)
+                else
                 {
-                    throw new Exception(MethodInfo.GetCurrentMethod()!.DeclaringType!.Name + "." + MethodInfo.GetCurrentMethod()!.Name + " -> " + ex.Message);
+                    db.ExecuteNonQuery(sql.UpdateInvoice(invoice.InvoiceNum.Value, dtDate, dTotal));
+                    db.ExecuteNonQuery(sql.DeleteLineItems(invoice.InvoiceNum.Value));
+                }
+
+                for (int i = 0; i < invoice.LineItems.Count; i++)
+                {
+                    db.ExecuteNonQuery(sql.InsertLineItem(invoice.InvoiceNum.Value, i + 1, invoice.LineItems[i].ItemCode));
                 }
             }
             catch (Exception ex)
@@ -150,6 +143,12 @@ namespace groupProject.Main
             }
         }
 
+        /// <summary>
+        /// Loads an invoice and its line items by invoice number.
+        /// </summary>
+        /// <param name="iInvoiceNum">The invoice number to load.</param>
+        /// <returns>The loaded invoice.</returns>
+        /// <exception cref="Exception">Thrown when the invoice cannot be found or an error occurs while loading the invoice.</exception>
         public clsInvoice LoadInvoice(int iInvoiceNum)
         {
             try
