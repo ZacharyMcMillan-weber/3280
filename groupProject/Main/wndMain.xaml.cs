@@ -1,16 +1,7 @@
 ﻿using groupProject.Main;
-using System;
-using System.Collections.Generic;
 using System.Reflection;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 using groupProject.Common;
 
 namespace groupProject
@@ -20,6 +11,16 @@ namespace groupProject
     /// </summary>
     public partial class wndMain : Window
     {
+
+        /// <summary>
+        /// Provides access to the main application logic.
+        /// </summary>
+        private readonly clsMainLogic logic = new clsMainLogic();
+
+        /// <summary>
+        /// Stores the current invoice.
+        /// </summary>
+        private clsInvoice? currentInvoice;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="wndMain"/> class.
@@ -38,15 +39,6 @@ namespace groupProject
             }
         }
 
-        /// <summary>
-        /// Provides access to the main application logic.
-        /// </summary>
-        private readonly clsMainLogic logic = new clsMainLogic();
-
-        /// <summary>
-        /// Stores the current invoice.
-        /// </summary>
-        private clsInvoice? currentInvoice;
 
         /// <summary>
         /// Displays an error message.
@@ -83,33 +75,103 @@ namespace groupProject
         }
 
         /// <summary>
+        /// Enables or disables invoice editing controls based on the specified state.
+        /// </summary>
+        /// <remarks>The Edit button is enabled only when editing is disabled and an invoice is
+        /// selected.</remarks>
+        /// <param name="bEditing">true to enable editing controls; false to disable them.</param>
+        private void SetEditing(bool bEditing)
+        {
+            try
+            {
+                // Enable or disable controls based on the editing state
+                dpInvoiceDate.IsEnabled = bEditing;
+                cbItems.IsEnabled = bEditing;
+                btnAddItem.IsEnabled = bEditing;
+                btnDeleteItem.IsEnabled = bEditing;
+                btnSave.IsEnabled = bEditing;
+                btnEdit.IsEnabled = !bEditing && currentInvoice != null; // Disable Edit button when editing
+                mnuEdit.IsEnabled = !bEditing; // Disable Edit menu when editing
+
+            }
+            catch (Exception ex)
+            {
+                HandleError(MethodInfo.GetCurrentMethod()!.DeclaringType!.Name, MethodInfo.GetCurrentMethod()!.Name, ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Displays the current invoice details, line items, and total in the user interface.
+        /// </summary>
+        private void DisplayInvoice()
+        {
+            try
+            {
+                // Display the current invoice details in the UI controls
+                if (currentInvoice == null)
+                {
+                    return;
+                }
+
+                lblInvoiceNumber.Content = currentInvoice.InvoiceNum?.ToString() ?? "TBD";
+                dpInvoiceDate.SelectedDate = currentInvoice.InvoiceDate;
+                cbItems.SelectedItem = null; // Clear the selected item
+                dgLineItems.ItemsSource = currentInvoice.LineItems;
+                UpdateTotal();
+            }
+            catch (Exception ex)
+            {
+                HandleError(MethodInfo.GetCurrentMethod()!.DeclaringType!.Name, MethodInfo.GetCurrentMethod()!.Name, ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Updates the displayed invoice total.
+        /// </summary>
+        private void UpdateTotal()
+        {
+            try
+            {
+                txtTotal.Text = currentInvoice == null ? "" : logic.GetTotal(currentInvoice).ToString("C");
+            }
+            catch (Exception ex)
+            {
+                HandleError(MethodInfo.GetCurrentMethod()!.DeclaringType!.Name, MethodInfo.GetCurrentMethod()!.Name, ex.Message);
+            }
+        }
+
+        /// <summary>
         /// Opens the Items window so the user can update the item definitions table.
         /// </summary>
         private void mnuEdit_Click(object sender, RoutedEventArgs e)
         {
-            // wndItems lives in the groupProject.Items namespace, so we qualify it with "Items."
-            Items.wndItems itemsWindow = new Items.wndItems();
+            try
+            {
+                Items.wndItems itemsWindow = new Items.wndItems();
 
-            this.Hide();
-            itemsWindow.ShowDialog();
-            this.Show();
+                Hide();
+                itemsWindow.ShowDialog();
 
-            // INTERFACE - Refreshing the items combo box after the Items window closes:
-            // The Items window has a public property, HasItemsBeenChanged (bool, { get; private set; }),
-            // that it sets to true whenever the user adds, edits, or deletes an item.
-            // Because ShowDialog() doesn't return until the Items window closes, the next line
-            // here can read itemsWindow.HasItemsBeenChanged. The window is off screen, but the object
-            // still exists because our itemsWindow variable still refers to it.
-            // If HasItemsBeenChanged is true, the main window calls clsMainLogic to re-query all items
-            // and resets the items combo box's ItemsSource so new or changed items and costs appear.
-            // If an invoice is currently displayed, it is also reloaded, because one of its
-            // item descriptions may have changed.
-            //
-            // We would implement something like this:
-            // if (itemsWindow.HasItemsBeenChanged)
-            // {
-            //     // reload combo box + current invoice
-            // }
+                if (itemsWindow.HasItemsBeenChanged)
+                {
+                    LoadItems();
+
+                    if (currentInvoice?.InvoiceNum != null)
+                    {
+                        currentInvoice = logic.LoadInvoice(currentInvoice.InvoiceNum.Value);
+                        DisplayInvoice();
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+                HandleError(MethodInfo.GetCurrentMethod()!.DeclaringType!.Name, MethodInfo.GetCurrentMethod()!.Name, ex.Message);
+            }
+            finally
+            {
+                Show();
+            }
         }
 
         /// <summary>
@@ -117,26 +179,28 @@ namespace groupProject
         /// </summary>
         private void mnuSearch_Click(object sender, RoutedEventArgs e)
         {
-            wndSearch searchWindow = new wndSearch();
+            try
+            {
+                wndSearch searchWindow = new wndSearch();
 
-            this.Hide();
-            searchWindow.ShowDialog();  // pauses here until the user clicks Select Invoice or Cancel
-            this.Show();
+                Hide();
+                searchWindow.ShowDialog();
 
-            // INTERFACE - Getting the selected Invoice ID back from the Search window:
-            // The Search window has a public property, SelectedInvoiceID (int, { get; private set; }).
-            // When the user clicks "Select Invoice", the Search window stores that invoice's ID
-            // in SelectedInvoiceID and closes itself. If the user cancels, it stays 0.
-            // Because ShowDialog() blocks until the Search window closes, the main window reads
-            // searchWindow.SelectedInvoiceID on the next line. If it isn't 0, the main window calls
-            // clsMainLogic to load that invoice (number, date, line items, total) from the database
-            // and displays it in read-only (viewing) mode, where the user may then click Edit.
-            //
-            // We would implement something like this:
-            // if (searchWindow.SelectedInvoiceID != 0)
-            // {
-            //     // load and display the invoice
-            // }
+                if (searchWindow.SelectedInvoiceID != 0)
+                {
+                    currentInvoice = logic.LoadInvoice(searchWindow.SelectedInvoiceID);
+                    DisplayInvoice();
+                    SetEditing(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                HandleError(MethodInfo.GetCurrentMethod()!.DeclaringType!.Name, MethodInfo.GetCurrentMethod()!.Name, ex.Message);
+            }
+            finally
+            {
+                Show();
+            }
         }
 
         /// <summary>
@@ -149,12 +213,8 @@ namespace groupProject
             try
             {
                 currentInvoice = new clsInvoice();
-                currentInvoice.InvoiceNum = null;
-                dpInvoiceDate.SelectedDate = null;
-                cbItems.SelectedItem = null;
-                txtTotal.Clear();
-                lblInvoiceNumber.Content = "TBD";
-                dgLineItems.ItemsSource = currentInvoice.LineItems;
+                DisplayInvoice();
+                SetEditing(true);
             }
             catch (Exception ex)
             {
@@ -162,41 +222,116 @@ namespace groupProject
             }
         }
 
+        /// <summary>
+        /// Enables editing for the current invoice.
+        /// </summary>
+        /// <param name="sender">The object that raised the event.</param>
+        /// <param name="e">The event data.</param>
         private void btnEdit_Click(object sender, RoutedEventArgs e)
         {
+            try
+            {
+                if (currentInvoice != null)
+                {
+                    SetEditing(true);
+                }
 
+            }
+            catch (Exception ex)
+            {
+                HandleError(MethodInfo.GetCurrentMethod()!.DeclaringType!.Name, MethodInfo.GetCurrentMethod()!.Name, ex.Message);
+            }
         }
 
+        /// <summary>
+        /// Saves the current invoice after validating its date and line items.
+        /// </summary>
+        /// <remarks>Displays a message when the invoice date is missing or the invoice contains no line
+        /// items. Handles errors that occur during the save operation.</remarks>
+        /// <param name="sender">The object that raised the event.</param>
+        /// <param name="e">The event data.</param>
         private void btnSave_Click(object sender, RoutedEventArgs e)
         {
+            try
+            {
+                if (currentInvoice == null)
+                {
+                    MessageBox.Show("Please create a new invoice first.");
+                }
+                if (dpInvoiceDate.SelectedDate == null)
+                {
+                    MessageBox.Show("Please select a date for the invoice.");
+                    return;
+                }
+                if (currentInvoice.LineItems.Count == 0)
+                {
+                    MessageBox.Show("Please add at least one item to the invoice.");
+                    return;
+                }
 
+                currentInvoice.InvoiceDate = dpInvoiceDate.SelectedDate;
+                logic.SaveInvoice(currentInvoice);
+                DisplayInvoice();
+                SetEditing(false);
+            }
+            catch (Exception ex)
+            {
+                HandleError(MethodInfo.GetCurrentMethod()!.DeclaringType!.Name, MethodInfo.GetCurrentMethod()!.Name, ex.Message);
+            }
         }
 
+        /// <summary>
+        /// Adds the selected item to the current invoice and updates the invoice total.
+        /// </summary>
+        /// <param name="sender">The object that raised the event.</param>
+        /// <param name="e">The event data.</param>
         private void btnAddItem_Click(object sender, RoutedEventArgs e)
         {
-            try {
-            if (currentInvoice == null)
+            try
             {
-                MessageBox.Show("Please create a new invoice first.");
-                return;
-            }
+                if (currentInvoice == null)
+                {
+                    MessageBox.Show("Please create a new invoice first.");
+                    return;
+                }
 
-            if (cbItems.SelectedItem is not clsItem selectedItem)
-            {
-                MessageBox.Show("Please select an item to add.");
-                return;
+                if (cbItems.SelectedItem is not clsItem selectedItem)
+                {
+                    MessageBox.Show("Please select an item to add.");
+                    return;
+                }
+                logic.AddInvoiceItem(currentInvoice, selectedItem);
+                UpdateTotal();
             }
-            logic.AddInvoiceItem(currentInvoice, selectedItem);
-        }
             catch (Exception ex)
             {
                 MessageBox.Show("An error occurred while adding the item: " + ex.Message);
             }
         }
 
+        /// <summary>
+        /// Deletes the selected invoice line item and updates the invoice total.
+        /// </summary>
+        /// <remarks>Displays a message if no invoice line item is selected.</remarks>
+        /// <param name="sender">The object that raised the event.</param>
+        /// <param name="e">The event data.</param>
         private void btnDeleteItem_Click(object sender, RoutedEventArgs e)
         {
+            try
+            {
+                if (currentInvoice == null || dgLineItems.SelectedItem is not clsItem selectedItem)
+                {
+                    MessageBox.Show("Please select a line item to delete.");
+                    return;
+                }
 
+                logic.RemoveInvoiceItem(currentInvoice, selectedItem);
+                UpdateTotal();
+            }
+            catch (Exception ex)
+            {
+                HandleError(MethodInfo.GetCurrentMethod()!.DeclaringType!.Name, MethodInfo.GetCurrentMethod()!.Name, ex.Message);
+            }
         }
 
         /// <summary>
