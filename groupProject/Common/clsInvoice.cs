@@ -22,6 +22,6 @@ namespace groupProject.Common
         /// <summary>
         /// Gets or sets the collection of items.
         /// </summary>
-        public ObservableCollection<clsItem> Items { get; set; } = new ObservableCollection<clsItem>();
+        public ObservableCollection<clsItem> LineItems { get; set; } = new ObservableCollection<clsItem>();
     }
 }

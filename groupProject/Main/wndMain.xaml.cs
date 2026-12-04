@@ -20,6 +20,7 @@ namespace groupProject
     /// </summary>
     public partial class wndMain : Window
     {
+
         /// <summary>
         /// Initializes a new instance of the <see cref="wndMain"/> class.
         /// </summary>
@@ -41,6 +42,11 @@ namespace groupProject
         /// Provides access to the main application logic.
         /// </summary>
         private readonly clsMainLogic logic = new clsMainLogic();
+
+        /// <summary>
+        /// Stores the current invoice.
+        /// </summary>
+        private clsInvoice? currentInvoice;
 
         /// <summary>
         /// Displays an error message.
@@ -84,9 +90,9 @@ namespace groupProject
             // wndItems lives in the groupProject.Items namespace, so we qualify it with "Items."
             Items.wndItems itemsWindow = new Items.wndItems();
 
-            this.Hide();              
+            this.Hide();
             itemsWindow.ShowDialog();
-            this.Show();                
+            this.Show();
 
             // INTERFACE - Refreshing the items combo box after the Items window closes:
             // The Items window has a public property, HasItemsBeenChanged (bool, { get; private set; }),
@@ -133,9 +139,27 @@ namespace groupProject
             // }
         }
 
+        /// <summary>
+        /// Resets the invoice form for a new invoice.
+        /// </summary>
+        /// <param name="sender">The object that raised the event.</param>
+        /// <param name="e">The event data.</param>
         private void btnNew_Click(object sender, RoutedEventArgs e)
         {
-
+            try
+            {
+                currentInvoice = new clsInvoice();
+                currentInvoice.InvoiceNum = null;
+                dpInvoiceDate.SelectedDate = null;
+                cbItems.SelectedItem = null;
+                txtTotal.Clear();
+                lblInvoiceNumber.Content = "TBD";
+                dgLineItems.ItemsSource = currentInvoice.LineItems;
+            }
+            catch (Exception ex)
+            {
+                HandleError(MethodInfo.GetCurrentMethod()!.DeclaringType!.Name, MethodInfo.GetCurrentMethod()!.Name, ex.Message);
+            }
         }
 
         private void btnEdit_Click(object sender, RoutedEventArgs e)
@@ -150,7 +174,24 @@ namespace groupProject
 
         private void btnAddItem_Click(object sender, RoutedEventArgs e)
         {
+            try {
+            if (currentInvoice == null)
+            {
+                MessageBox.Show("Please create a new invoice first.");
+                return;
+            }
 
+            if (cbItems.SelectedItem is not clsItem selectedItem)
+            {
+                MessageBox.Show("Please select an item to add.");
+                return;
+            }
+            logic.AddInvoiceItem(currentInvoice, selectedItem);
+        }
+            catch (Exception ex)
+            {
+                MessageBox.Show("An error occurred while adding the item: " + ex.Message);
+            }
         }
 
         private void btnDeleteItem_Click(object sender, RoutedEventArgs e)

@@ -4,6 +4,9 @@ using groupProject.Common;
 
 namespace groupProject.Main
 {
+    /// <summary>
+    /// Provides the primary application logic for retrieving item data.
+    /// </summary>
     internal class clsMainLogic
     {
         /// <summary>
@@ -39,6 +42,24 @@ namespace groupProject.Main
                     });
                 }
                 return lstItems;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(MethodInfo.GetCurrentMethod()!.DeclaringType!.Name + "." + MethodInfo.GetCurrentMethod()!.Name + " -> " + ex.Message);
+            }
+        }
+
+        public void AddInvoiceItem(clsInvoice invoice, clsItem item)
+        {
+            try
+            {
+                clsItem newItem = new clsItem
+                {
+                    ItemCode = item.ItemCode,
+                    ItemDesc = item.ItemDesc,
+                    Cost = item.Cost
+                };
+                invoice.LineItems.Add(newItem);
             }
             catch (Exception ex)
             {
