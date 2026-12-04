@@ -4,6 +4,5 @@
              xmlns:local="clr-namespace:groupProject"
              StartupUri="Main/wndMain.xaml">
     <Application.Resources>
-         
     </Application.Resources>
 </Application>

@@ -50,11 +50,12 @@ namespace groupProject.Items
         {
             if (dgItems.SelectedItem != null)
             {
-                clsItems selectedItem = (clsItems)dgItems.SelectedItem;
+                clsItem selectedItem = (clsItem)dgItems.SelectedItem;
 
                 txtItemCode.Text = selectedItem.ItemCode;
                 txtDescription.Text = selectedItem.ItemDesc;
                 txtCost.Text = selectedItem.Cost.ToString();
+                txtItemCode.IsReadOnly = true; // Prevent editing of the item code when a new item is selected
             }
         }
 
@@ -64,7 +65,7 @@ namespace groupProject.Items
         /// </summary>
         private void loadItems()
         {
-            List<clsItems> lstItems = logic.GetAllItems();
+            List<clsItem> lstItems = logic.GetAllItems();
 
             dgItems.ItemsSource = lstItems;
         }
@@ -77,6 +78,8 @@ namespace groupProject.Items
         {
 
             bAddingNewitem = true; //Set to true to indicate we are adding a new item
+            // Allow the user to enter a new item code
+            txtItemCode.IsReadOnly = false;
             bEditingExistingitem = false; //Set to false to indicate we are not editing an existing item
             clsOldItem = null;
             // clear the fields for a new item
@@ -114,11 +117,16 @@ namespace groupProject.Items
                 MessageBox.Show("Please enter a valid cost.");
                 return;
             }
+            if (cost < 0 || decimal.Round(cost, 2) != cost)
+            {
+                MessageBox.Show("Cost must be zero or greater and no more than 2 decimals");
+                return;
+            }
 
             try
             {
                 // Create an item using the information in the TextBoxes
-                clsItems newItem = new clsItems
+                clsItem newItem = new clsItem
                 {
                     ItemCode = txtItemCode.Text.Trim(),
                     ItemDesc = txtDescription.Text.Trim(),
@@ -128,6 +136,14 @@ namespace groupProject.Items
                 // Handle adding a new item
                 if (bAddingNewitem)
                 {
+                    // check if the item code already exists
+                    if (logic.ItemCodeExists(newItem.ItemCode))
+                    {
+                        MessageBox.Show("This item code already exists");
+                        return;
+                    }
+
+                    // add the new item to db
                     logic.AddItem(newItem);
                 }
                 // Handle editing an existing item
@@ -150,6 +166,8 @@ namespace groupProject.Items
                 // Reset the operation flags
                 bAddingNewitem = false;
                 bEditingExistingitem = false;
+                // reset item code editing for the next new item
+                txtItemCode.IsReadOnly = false;
 
                 // Clear the fields
                 txtItemCode.Clear();
@@ -164,7 +182,7 @@ namespace groupProject.Items
             }
         }
         private bool bEditingExistingitem = false; //Tracks whether we are editing an existing item
-        private clsItems clsOldItem;
+        private clsItem clsOldItem;
         /// <summary>
         /// set status to updating existing item, set item values to whatever is in the textboxes
         /// </summary>
@@ -179,11 +197,12 @@ namespace groupProject.Items
             }
 
             // Store the original item
-            clsOldItem = (clsItems)dgItems.SelectedItem;
+            clsOldItem = (clsItem)dgItems.SelectedItem;
 
-            // Indicate that we are editing
+            // Indicate that we are editing, also means we cannot edit item code. 
             bEditingExistingitem     = true;
             bAddingNewitem = false;
+            txtItemCode.IsReadOnly = true; // Prevent editing of the item code
 
             // Populate the fields
             txtItemCode.Text = clsOldItem.ItemCode;
@@ -206,15 +225,17 @@ namespace groupProject.Items
             }
 
             // Get the selected item
-            clsItems selectedItem = (clsItems)dgItems.SelectedItem;
+            clsItem selectedItem = (clsItem)dgItems.SelectedItem;
 
             try
             {
+                // get the invoice numbers that use the selected item
+                List<string> lstInvoices = logic.GetInvoicesForItem(selectedItem);
                 // Check whether the item is used on an invoice
-                if (logic.IsItemOnInvoice(selectedItem))
+                if (lstInvoices.Count > 0)
                 {
                     MessageBox.Show(
-                        "This item cannot be deleted because it is used on an invoice.");
+                        "This item cannot be deleted because it is used on the following invoice(s): " + string.Join(", ", lstInvoices));
                     return;
                 }
 
@@ -240,6 +261,8 @@ namespace groupProject.Items
                     bAddingNewitem = false;
                     bEditingExistingitem = false;
                     clsOldItem = null;
+                    // restore item code editing for the next new item
+                    txtItemCode.IsReadOnly = false;
 
                     //clear text boxes
                     dgItems.SelectedItem = null;
