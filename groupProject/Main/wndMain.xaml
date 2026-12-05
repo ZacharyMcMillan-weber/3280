@@ -5,36 +5,33 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:groupProject"
         mc:Ignorable="d"
-        Title="We Need to Decide on a Company to Put Here" Height="450" Width="800">
+        Title="Jewelry Store Invoices" Height="550" Width="850">
 
     <Window.Resources>
-        <Style TargetType="Button">
-            <Setter Property="Width" Value="100"/>
-            <Setter Property="Height" Value="30"/>
+        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="MinWidth" Value="110"/>
             <Setter Property="Margin" Value="5"/>
         </Style>
-        
-        <Style x:Key="BaseControl" TargetType="Control">
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Width" Value="110"/>
+            <Setter Property="Margin" Value="5"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="Width" Value="220"/>
             <Setter Property="Margin" Value="5"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
-
-        <Style TargetType="TextBox" BasedOn="{StaticResource BaseControl}">
-            <Setter Property="Width" Value="100"/>
+        <Style TargetType="Label" BasedOn="{StaticResource {x:Type Label}}">
+            <Setter Property="MinWidth" Value="60"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
-        
-        <Style TargetType="ComboBox" BasedOn="{StaticResource BaseControl}">
-            <Setter Property="Width" Value="100"/>
+        <Style TargetType="DatePicker" BasedOn="{StaticResource {x:Type DatePicker}}">
+            <Setter Property="Width" Value="150"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
-        
-        <Style TargetType="Label" BasedOn="{StaticResource BaseControl}">
-            <Setter Property="Width" Value="100"/>
-        </Style>
-        
-        <Style TargetType="DatePicker" BasedOn="{StaticResource BaseControl}">
-            <Setter Property="Width" Value="120"/>
-        </Style>
-
         <Style x:Key="MainGrid" TargetType="Grid">
             <Setter Property="Margin" Value="5"/>
         </Style>
@@ -46,7 +43,7 @@
             <MenuItem x:Name="mnuSearch" Header="_Search Invoices" Click="mnuSearch_Click">
             </MenuItem>
         </Menu>
-        
+
         <Grid Style="{StaticResource MainGrid}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -55,7 +52,7 @@
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            
+
             <StackPanel Orientation="Horizontal" Grid.Row="0">
                 <Button x:Name="btnNew" Content="New Invoice" Click="btnNew_Click"/>
                 <Button x:Name="btnEdit" Content="Edit Invoice" Click="btnEdit_Click"/>
@@ -71,7 +68,7 @@
                 <Label Content="Item:" />
                 <ComboBox x:Name="cbItems" DisplayMemberPath="ItemDesc" SelectedValuePath="ItemCode"  SelectionChanged="cbItems_SelectionChanged"/>
                 <Label Content="Cost:" />
-                <TextBox x:Name="txtCost" Width="100"  IsReadOnly="True"/>
+                <TextBox x:Name="txtCost" IsReadOnly="True"/>
                 <Button x:Name="btnAddItem" Content="Add Item" Click="btnAddItem_Click"/>
             </StackPanel>
             <DataGrid x:Name="dgLineItems" AutoGenerateColumns="False" IsReadOnly="True" Grid.Row="3">
@@ -83,7 +80,7 @@
             </DataGrid>
             <DockPanel Grid.Row="4" LastChildFill="False">
                 <Button x:Name="btnDeleteItem" Content="Delete Item" Click="btnDeleteItem_Click" DockPanel.Dock="Left"/>
-                <TextBox x:Name="txtTotal" Width="100"  IsReadOnly="True" DockPanel.Dock="Right"/>
+                <TextBox x:Name="txtTotal" IsReadOnly="True" DockPanel.Dock="Right"/>
                 <Label Content="Total:" DockPanel.Dock="Right"/>
             </DockPanel>
         </Grid>

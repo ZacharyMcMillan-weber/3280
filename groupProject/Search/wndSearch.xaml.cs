@@ -24,6 +24,7 @@ namespace groupProject
         /// </summary>
         private readonly clsSearchLogic searchLogic = new clsSearchLogic();
 
+
         /// <summary>
         /// Pauses filtering while the dropdown selections are being cleared.
         /// </summary>
@@ -127,7 +128,10 @@ namespace groupProject
                 clearingFilters = false;
             }
         }
-
+        /// <summary>
+        /// Gets the identifier of the selected invoice.
+        /// </summary>
+        public int SelectedInvoiceID { get; private set; }
 
         /// <summary>
         /// Returns the invoice number selected in the grid
@@ -136,20 +140,18 @@ namespace groupProject
         {
             try
             {
-                DataRowView selectedInvoice = dgInvoices.SelectedItem as DataRowView;
-
-                if (selectedInvoice == null)
+                if (dgInvoices.SelectedItem is not System.Data.DataRowView row)
                 {
-                    MessageBox.Show("Select an invoice from the list first.", "Search Invoices");
+                    MessageBox.Show("Please select an invoice.");
                     return;
                 }
 
-                SelectedInvoiceNumber = Convert.ToInt32(selectedInvoice["InvoiceNum"]);
-                DialogResult = true;
+                SelectedInvoiceID = Convert.ToInt32(row["InvoiceNum"]);
+                Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.GetBaseException().Message, "Could not select the invoice");
+                MessageBox.Show(ex.Message);
             }
         }
 

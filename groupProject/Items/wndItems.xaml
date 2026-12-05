@@ -32,7 +32,7 @@
                 <Label Content="Item Code:" Grid.Row="0" Grid.Column="0"/>
                 <TextBox x:Name="txtItemCode"
                          Grid.Row="0" Grid.Column="1"
-                         Margin="5"/>
+                         Margin="5" MaxLength="4"/>
 
                 <Label Content="Cost:" Grid.Row="0" Grid.Column="2"/>
                 <TextBox x:Name="txtCost"
@@ -43,7 +43,8 @@
                 <TextBox x:Name="txtDescription"
                          Grid.Row="1" Grid.Column="1"
                          Grid.ColumnSpan="3"
-                         Margin="5"/>
+                         Margin="5"
+                         MaxLength="50"/>
             </Grid>
         </GroupBox>
 
