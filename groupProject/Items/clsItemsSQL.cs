@@ -20,7 +20,7 @@ namespace groupProject.Items
         /// </summary>
         /// <param name="clsNewItem"></param>
         /// <returns>nothing</returns>
-        public string AddItem(clsItems clsNewItem)
+        public string AddItem(clsItem clsNewItem)
         {
             return "INSERT INTO ItemDesc (ItemCode, ItemDesc, Cost) " +
                    "VALUES ('" + clsNewItem.ItemCode.Replace("'", "''") + "', '" +
@@ -34,7 +34,7 @@ namespace groupProject.Items
         /// <param name="clsOldItem"></param>
         /// <param name="clsNewItem"></param>
         /// <returns></returns>
-        public string EditItem(clsItems clsOldItem, clsItems clsNewItem)
+        public string EditItem(clsItem clsOldItem, clsItem clsNewItem)
         {
             return "UPDATE ItemDesc SET ItemDesc = '" + clsNewItem.ItemDesc.Replace("'", "''") + "', " +
                    "Cost = " + clsNewItem.Cost.ToString(CultureInfo.InvariantCulture) + " " +
@@ -46,7 +46,7 @@ namespace groupProject.Items
         /// </summary>
         /// <param name="clsItemToDelete"></param>
         /// <returns></returns>
-        public string DeleteItem(clsItems clsItemToDelete)
+        public string DeleteItem(clsItem clsItemToDelete)
         {
             return "DELETE FROM ItemDesc WHERE ItemCode = '" + clsItemToDelete.ItemCode.Replace("'", "''") + "'";
         }
@@ -56,7 +56,7 @@ namespace groupProject.Items
         /// </summary>
         /// <param name="clsItemToCheck"></param>
         /// <returns>invoice num if available</returns>
-        public string GetInvoicesForItem(clsItems clsItemToCheck)
+        public string GetInvoicesForItem(clsItem clsItemToCheck)
         {
             return "SELECT DISTINCT InvoiceNum FROM LineItems " +
                    "WHERE ItemCode = '" + clsItemToCheck.ItemCode.Replace("'", "''") + "'";

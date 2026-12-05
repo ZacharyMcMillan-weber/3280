@@ -64,8 +64,8 @@ public class clsDataAccess
 			}
 			catch (Exception ex)
 			{
-                throw new Exception(MethodInfo.GetCurrentMethod().DeclaringType.Name + "." + MethodInfo.GetCurrentMethod().Name + " -> " + ex.Message);
-			}
+                throw new Exception(MethodInfo.GetCurrentMethod().DeclaringType.Name + "." + MethodInfo.GetCurrentMethod().Name + " -> " + ex.Message); // throw the exception to the calling method
+        }
 		}
 
         /// <summary>
@@ -94,8 +94,8 @@ public class clsDataAccess
                         adapter.SelectCommand.CommandTimeout = 0;
 
                         //Execute the scalar SQL statement
-                        obj = adapter.SelectCommand.ExecuteScalar();
-                    }
+                        obj = adapter.SelectCommand.ExecuteScalar(); //could be null if no rows returned
+                }
                 }
 
                 //See if the object is null
