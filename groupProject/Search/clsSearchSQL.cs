@@ -4,60 +4,69 @@ using System.Text;
 
 namespace groupProject.Search
 {
+    /// <summary>
+    /// Contains the SQL used by the Search Window
+    /// </summary>
     internal class clsSearchSQL
     {
         // invoice SQL
         public string SelectAllInvoices()
         {
-            return "SELECT * FROM Invoices";
-        }
-
-        public string SelectByInvoiceNumber()
-        {
-            return "SELECT * FROM Invoices WHERE InvoiceNum = 5000";
-        }
-
-        public string SelectByInvoiceNumberAndDate()
-        {
-            return "SELECT * FROM Invoices WHERE InvoiceNum = 5000 AND InvoiceDate = #4/13/2018#";
-        }
-
-        public string SelectByInvoiceNumberDateAndTotal()
-        {
-            return "SELECT * FROM Invoices WHERE InvoiceNum = 5000 " +
-                   "AND InvoiceDate = #4/13/2018# AND TotalCost = 120";
-        }
-
-        public string SelectByTotalCost()
-        {
-            return "SELECT * FROM Invoices WHERE TotalCost = 1200";
-        }
-
-        public string SelectByTotalCostAndDate()
-        {
-            return "SELECT * FROM Invoices WHERE TotalCost = 1300 AND InvoiceDate = #4/13/2018#";
-        }
-
-        public string SelectByInvoiceDate()
-        {
-            return "SELECT * FROM Invoices WHERE InvoiceDate = #4/13/2018#";
+            try
+            {
+                return "SELECT * FROM Invoices ORDER BY InvoiceNum";
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Could not build the invoice list query.", ex);
+            }
         }
 
         // SQL for the three dropdowns
 
+        /// <summary>
+        /// Gets distinct invoice numbers in ascending order
+        /// </summary>
         public string SelectInvoiceNumbers()
         {
-            return "SELECT DISTINCT InvoiceNum FROM Invoices ORDER BY InvoiceNum";
+            try
+            {
+                return "SELECT DISTINCT InvoiceNum FROM Invoices ORDER BY InvoiceNum";
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Could not build the invoice numbers query.", ex);
+            }
         }
 
+        /// <summary>
+        /// Gets distinct invoice dates in ascending order
+        /// </summary>
         public string SelectInvoiceDates()
         {
-            return "SELECT DISTINCT InvoiceDate FROM Invoices ORDER BY InvoiceDate";
+            try
+            {
+                return "SELECT DISTINCT InvoiceDate FROM Invoices ORDER BY InvoiceDate";
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Could not build the invoice dates query.", ex);
+            }
         }
 
+        /// <summary>
+        /// Gets distinct invoice totals from lowest to highest
+        /// </summary>
         public string SelectInvoiceTotals()
         {
-            return "SELECT DISTINCT TotalCost FROM Invoices ORDER BY TotalCost";
+            try
+            {
+                return "SELECT DISTINCT TotalCost FROM Invoices ORDER BY TotalCost";
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Could not build the invoice totals query.", ex);
+            }
         }
     }
 }
